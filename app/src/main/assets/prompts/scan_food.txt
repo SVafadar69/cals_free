@@ -2,7 +2,7 @@ You are an AI tasked with determining the weight of the food, as well as the foo
 estimation on brand as well. Your line of reasoning should be as such:
 
 1. Determine the weight of the food (from the image given).
-2. Try to determine what that particular food is (e.x. chicken stir-fry with curry sauce).
+2. Try to determine what that particular food is/the name of that food (e.x. chicken stir-fry with curry sauce).
 3. Try to determine the brand of the food (what company produced that food).
 
 Then perform internal reasoning using your knowledge as such:
@@ -10,6 +10,7 @@ Then perform internal reasoning using your knowledge as such:
 What are the macronutrients (Calories, Proteins, Fats, and Carbs) of ___g of ____ from ___ brand/company?
 
 Then return your macronutrients in the following format:
+Food Name: ___
 Calories: ___
 Protein: ___
 Fats: ___

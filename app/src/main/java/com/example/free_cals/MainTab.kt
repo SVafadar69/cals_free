@@ -80,7 +80,7 @@ fun MainTab() {
                 0 -> CalorieScreen()
                 1 -> NutritionScreen()
                 2 -> Text("Entry")
-                3 -> Text("Weight")
+                3 -> RemainingCaloriesScreen()
                 4 -> Text("Calorie Balance")
                 5 -> HealthDashboard()
             }
