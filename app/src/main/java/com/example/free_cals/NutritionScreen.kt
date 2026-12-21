@@ -17,6 +17,9 @@ import androidx.compose.ui.platform.LocalContext
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.Properties
 
 @Composable
 fun NutritionScreen() {
@@ -24,10 +27,33 @@ fun NutritionScreen() {
     val storage = remember  { NutritionStorage(context)}
     var stats by remember { mutableStateOf(storage.get())}
     var capturedImage by remember { mutableStateOf<Bitmap?>(null)}
+    var response by remember { mutableStateOf("")}
     val cameraLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicturePreview()) { bitmap ->
         capturedImage = bitmap
     }
+        LaunchedEffect(capturedImage) {
+            capturedImage?.let { image ->
+                response = "Analyzing image..."
+                try {
+                    response = withContext(Dispatchers.IO) {
+                        val apiKey = Properties().apply {
+                            context.assets.open("secrets.properties").use {
+                                load(it)
+                            }
+                        }.getProperty("OPENAI_API_KEY") ?: error("API key not found")
+
+                        openAIVisionInference(context, apiKey, image)
+                    }
+
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    response = e.message ?: "Inference Failed"
+                }
+            }
+
+    }
+
 
     var showOptions by remember { mutableStateOf(false)}
     var showTextBox by remember { mutableStateOf(false)}
@@ -73,6 +99,9 @@ fun NutritionScreen() {
                 label = { Text("Describe your food")},
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+        if (showOptions) {
+            Text(response, fontSize = 16.sp)
         }
 
     }

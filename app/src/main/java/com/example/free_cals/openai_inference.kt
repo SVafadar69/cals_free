@@ -1,5 +1,5 @@
 package com.example.free_cals
-
+import android.graphics.Bitmap
 import android.content.Context
 import android.util.Base64
 import org.json.JSONObject
@@ -12,9 +12,8 @@ fun openAIInference(
     context: Context,
     prompt: String,
     apiKey: String,
-    imageName: String? = null
+    imageName: String? = null,
 ): String {
-
 
 
     val content = JSONArray()
