@@ -1,0 +1,79 @@
+package com.example.free_cals
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+
+@Composable
+fun NutritionScreen() {
+    val context = LocalContext.current
+    val storage = remember  { NutritionStorage(context)}
+    var stats by remember { mutableStateOf(storage.get())}
+    var capturedImage by remember { mutableStateOf<Bitmap?>(null)}
+    val cameraLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicturePreview()) { bitmap ->
+        capturedImage = bitmap
+    }
+
+    var showOptions by remember { mutableStateOf(false)}
+    var showTextBox by remember { mutableStateOf(false)}
+    var query by remember { mutableStateOf("")}
+
+    LaunchedEffect(Unit) {
+        while(true) {
+            stats = storage.get()
+            delay(1000)
+        }
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text("Daily Nutrition", fontSize = 28.sp)
+        Text("Calories: ${stats.calories} kcal", fontSize = 32.sp)
+        Text("Protein, ${stats.protein} g", fontSize = 24.sp)
+        Text("Fats: ${stats.fats} g", fontSize = 24.sp)
+        Text("Carbs: ${stats.carbs} g", fontSize = 24.sp)
+
+        Button(onClick = { showOptions = !showOptions}) {
+            Text("Add Food")
+        }
+
+        if (showOptions) {
+            Row {
+                IconButton(onClick = { cameraLauncher.launch(null)}) {
+                    Icon(Icons.Default.CameraAlt, "Camera")
+                }
+                IconButton(onClick = { showTextBox = !showTextBox}) {
+                    Icon(Icons.Default.Keyboard, "Type")
+                }
+            }
+        }
+        if (showTextBox) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it},
+                label = { Text("Describe your food")},
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+    }
+}
