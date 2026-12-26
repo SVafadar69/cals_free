@@ -28,12 +28,17 @@ fun NutritionScreen() {
     val scope = rememberCoroutineScope()
     val storage = remember  { NutritionStorage(context)}
     var stats by remember { mutableStateOf(storage.get())}
+    val prompt = context.assets.open("prompts/calories_burned.txt")
+        .bufferedReader().use { it.readText() }
+        .replace("{{HEALTH_PROFILE}}", healthProfile)
+        .replace("{{ACTIVITY}}", query)
     var capturedImage by remember { mutableStateOf<Bitmap?>(null)}
     var response by remember { mutableStateOf("")}
     val cameraLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicturePreview()) { bitmap ->
         capturedImage = bitmap
     }
+
         LaunchedEffect(capturedImage) {
             capturedImage?.let { image ->
                 response = "Analyzing image..."
