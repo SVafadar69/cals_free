@@ -13,9 +13,10 @@ fun RemainingCaloriesScreen() {
     val context = LocalContext.current
     val currentWeight = HealthStorage.get(context).weight
     val goalWeight = 165.0
+    val water_weight = 6
 
 
-    val remainingWeight = (currentWeight - goalWeight)
+    val remainingWeight = (currentWeight - goalWeight - water_weight)
         .coerceAtLeast(0.0)
     val remainingCalories = (remainingWeight * 3750).roundToInt()
 

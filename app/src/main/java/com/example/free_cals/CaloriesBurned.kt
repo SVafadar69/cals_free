@@ -23,4 +23,11 @@ class CaloriesBurned(context: Context) {
             .putInt("calories", get() + calories)
             .apply()
     }
+
+    fun reset() {
+        preferences.edit()
+            .putInt("calories", 0)
+            .apply()
+
+    }
 }

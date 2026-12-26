@@ -4,7 +4,7 @@ import android.content.Context
 
 data class HealthStats(
     val height: Float = 181.6f,
-    val weight: Float = 205f,
+    val weight: Float = 208f,
     val age: Int = 26,
     val sex: String = "Male"
 )

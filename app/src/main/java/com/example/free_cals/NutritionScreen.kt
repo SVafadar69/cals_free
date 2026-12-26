@@ -20,10 +20,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Properties
+import kotlinx.coroutines.launch
 
 @Composable
 fun NutritionScreen() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val storage = remember  { NutritionStorage(context)}
     var stats by remember { mutableStateOf(storage.get())}
     var capturedImage by remember { mutableStateOf<Bitmap?>(null)}
@@ -95,10 +97,40 @@ fun NutritionScreen() {
         if (showTextBox) {
             OutlinedTextField(
                 value = query,
-                onValueChange = { query = it},
-                label = { Text("Describe your food")},
+                onValueChange = { query = it },
+                label = { Text("Describe your food") },
                 modifier = Modifier.fillMaxWidth()
             )
+
+            if (query.isNotBlank()) {
+                Button(onClick = {
+                    scope.launch {
+                        response = "Analyzing food..."
+
+                        try {
+                            response = withContext(Dispatchers.IO) {
+                                val apiKey = Properties().apply {
+                                    context.assets.open("secrets.properties").use {
+                                        load(it)
+                                    }
+                                }.getProperty("OPENAI_API_KEY")
+                                    ?: error("API key not found")
+
+                                openAIInference(
+                                    context,
+                                    query,
+                                    apiKey = apiKey
+                                )
+                            }
+                        } catch (e: Exception) {
+                            if (e is kotlinx.coroutines.CancellationException) throw e
+                            response = e.message ?: "Inference Failed"
+                        }
+                    }
+                }) {
+                    Text("Submit")
+                }
+            }
         }
         if (showOptions) {
             Text(response, fontSize = 16.sp)
