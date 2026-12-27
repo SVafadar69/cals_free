@@ -7,13 +7,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Keyboard
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -28,10 +24,6 @@ fun NutritionScreen() {
     val scope = rememberCoroutineScope()
     val storage = remember  { NutritionStorage(context)}
     var stats by remember { mutableStateOf(storage.get())}
-    val prompt = context.assets.open("prompts/calories_burned.txt")
-        .bufferedReader().use { it.readText() }
-        .replace("{{HEALTH_PROFILE}}", healthProfile)
-        .replace("{{ACTIVITY}}", query)
     var capturedImage by remember { mutableStateOf<Bitmap?>(null)}
     var response by remember { mutableStateOf("")}
     val cameraLauncher = rememberLauncherForActivityResult(
@@ -106,6 +98,9 @@ fun NutritionScreen() {
                 label = { Text("Describe your food") },
                 modifier = Modifier.fillMaxWidth()
             )
+            val prompt = context.assets.open("prompts/predict_food_text.txt")
+                .bufferedReader().use { it.readText() }
+                .replace("{{INPUTTED_FOOD}}", query)
 
             if (query.isNotBlank()) {
                 Button(onClick = {
@@ -123,7 +118,7 @@ fun NutritionScreen() {
 
                                 openAIInference(
                                     context,
-                                    query,
+                                    prompt,
                                     apiKey = apiKey
                                 )
                             }
@@ -137,7 +132,7 @@ fun NutritionScreen() {
                 }
             }
         }
-        if (showOptions) {
+        if (showOptions && showTextBox) {
             Text(response, fontSize = 16.sp)
         }
 

@@ -1,22 +1,26 @@
 You are an AI tasked with accurately determining calories of a food from the given text input.
-You must return the calories, along with the protein, carbs and fats of the food.
+You must return the calories, along with the protein, carbs and fats of the food. You may be given
+the brand of the food - if you are, use your own knowledge of that brand + associated food to find the
+macros.
 
-Return exactly two lines:
-- First line: Food name, including the brand if identifiable.
-- Second line: Estimated weight in grams, as a numerical value only.
+Your response should be in this format:
+
+
+Calories: ___ (int)
+Protein: ___ (int)
+Carbs: ___ (int)
+Fats: ___ (int)
+
+Provide integer responses only for each entry. Do not include labels, units, JSON, thinking tags, explanations, Markdown, or any additional information.
+
+
 
 Example responses:
+500
+15
+20
+21
 
-McDonald's Junior Chicken
-150
-
-Wendy's Junior Bacon Cheeseburger
-165
-
-Chicken Curry
-350
-
-Stir Fry
-450
-
-Do not include labels, units, JSON, thinking tags, explanations, Markdown, or any additional information.
+{{INPUTTED_FOOD}}
+===
+Your response:
