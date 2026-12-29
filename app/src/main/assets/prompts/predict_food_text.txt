@@ -7,19 +7,18 @@ Your response should be in this format:
 
 
 Calories: ___ (int)
-Protein: ___ (int)
-Carbs: ___ (int)
-Fats: ___ (int)
+Protein: ___ (float)
+Carbs: ___ (float)
+Fats: ___ (float)
 
-Provide integer responses only for each entry. Do not include labels, units, JSON, thinking tags, explanations, Markdown, or any additional information.
-
+Provide integer responses only for the first entry, and floats for the rest. Do not include labels, units, JSON, thinking tags, explanations, Markdown, or any additional information.
 
 
 Example responses:
 500
-15
-20
-21
+15.0
+20.0
+21.0
 
 {{INPUTTED_FOOD}}
 ===

@@ -17,7 +17,38 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Properties
 import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.ui.unit.Dp
 
+
+fun parseNutrition(response: String): NutritionStats {
+    val values = response.trim().lines().map {
+        it.trim()
+    }
+    require(values.size ==4) {
+        "Expected 4  values from OpenAI Call, ${values.size}"
+    }
+
+    val calories = values[0].toIntOrNull()
+        ?: error("Invalid Calories")
+    val protein = values[1].toFloatOrNull()
+        ?: error("Invalid Protein")
+    val carbs = values[2].toFloatOrNull()
+        ?: error("Invalid Carbs")
+    val fats = values[3].toFloatOrNull()
+        ?: error("Invalid Fats")
+
+    return NutritionStats(
+        calories = calories,
+        protein = protein,
+        carbs = carbs,
+        fats = fats
+    )
+}
 @Composable
 fun NutritionScreen() {
     val context = LocalContext.current
@@ -68,17 +99,41 @@ fun NutritionScreen() {
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text("Daily Nutrition", fontSize = 28.sp)
         Text("Calories: ${stats.calories} kcal", fontSize = 32.sp)
-        Text("Protein, ${stats.protein} g", fontSize = 24.sp)
+        Text("Protein: ${stats.protein} g", fontSize = 24.sp)
         Text("Fats: ${stats.fats} g", fontSize = 24.sp)
         Text("Carbs: ${stats.carbs} g", fontSize = 24.sp)
 
-        Button(onClick = { showOptions = !showOptions}) {
-            Text("Add Food")
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Button(
+                onClick = {
+                    showOptions = !showOptions
+                }
+            ) {
+                Text("Add Food")
+            }
+
+            Button(
+                onClick = {
+                    storage.reset()
+                    stats = storage.get()
+                    response = ""
+                    query = ""
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error
+                )
+            ) {
+                Text("Reset")
+            }
         }
 
         if (showOptions) {
@@ -104,6 +159,7 @@ fun NutritionScreen() {
 
             if (query.isNotBlank()) {
                 Button(onClick = {
+
                     scope.launch {
                         response = "Analyzing food..."
 
@@ -122,6 +178,10 @@ fun NutritionScreen() {
                                     apiKey = apiKey
                                 )
                             }
+                            val nutritionStats = parseNutrition(response)
+                            storage.add(nutritionStats)
+                            stats = storage.get()
+
                         } catch (e: Exception) {
                             if (e is kotlinx.coroutines.CancellationException) throw e
                             response = e.message ?: "Inference Failed"

@@ -6,8 +6,9 @@ import java.time.LocalDate
 data class NutritionStats(
     val calories: Int = 0,
     val protein: Float = 0f,
-    val fats: Float = 0f,
-    val carbs: Float = 0f
+    val carbs: Float = 0f,
+    val fats: Float = 0f
+
 )
 
 class NutritionStorage(context: Context) {
@@ -35,7 +36,7 @@ class NutritionStorage(context: Context) {
     }
     fun setProtein(value: Float) {
         get()
-        prefs.edit().putFloat("fats", value).apply()
+        prefs.edit().putFloat("protein", value).apply()
     }
     fun setCarbs(value: Float) {
         get()
