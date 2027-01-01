@@ -60,7 +60,7 @@ fun openAIInference(
     prompt: String,
     apiKey: String,
     imageName: String? = null,
-): String {
+): CalorieOutput {
 
 
     val content = JSONArray()
@@ -133,11 +133,14 @@ fun openAIInference(
             it.readText()
         }
 
-        return JSONObject(response)
+        val message =  JSONObject(response)
             .getJSONArray("choices")
             .getJSONObject(0)
             .getJSONObject("message")
             .getString("content")
+
+        return Json.decodeFromString<CalorieOutput>(message)
+
 
     } finally {
         connection.disconnect()
