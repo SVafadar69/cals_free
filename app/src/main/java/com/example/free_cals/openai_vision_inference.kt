@@ -9,12 +9,13 @@ import javax.net.ssl.HttpsURLConnection
 import java.util.Properties
 import java.io.ByteArrayOutputStream
 import com.example.free_cals.calorieSchema
+import kotlinx.serialization.json.Json
 
 fun openAIVisionInference(
     context: Context,
     apiKey: String,
     image: Bitmap? = null
-): String {
+): CalorieOutput {
 
     val prompt = context.assets.open("prompts/scan_food.txt")
         .bufferedReader().use { it.readText() }
@@ -82,12 +83,15 @@ fun openAIVisionInference(
             it.readText()
         }
 
-        return JSONObject(response)
+        val message = JSONObject(response)
             .getJSONArray("choices")
             .getJSONObject(0)
             .getJSONObject("message")
-            .getString("content")
-
+        if (!message.isNull("refusal")) {
+            throw IllegalStateException(message.getString("refusal"))
+        }
+        val result = message.getString("content")
+        return Json.decodeFromString<CalorieOutput>(result)
     } finally {
         connection.disconnect()
     }
