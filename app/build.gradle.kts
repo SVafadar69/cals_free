@@ -52,6 +52,7 @@ dependencies {
     implementation("com.google.mlkit:genai-prompt:1.0.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("org.jsoup:jsoup:1.24.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

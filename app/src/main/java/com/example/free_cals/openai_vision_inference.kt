@@ -8,6 +8,7 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 import java.util.Properties
 import java.io.ByteArrayOutputStream
+import com.example.free_cals.calorieSchema
 
 fun openAIVisionInference(
     context: Context,
@@ -46,6 +47,7 @@ fun openAIVisionInference(
         .put("model", "gpt-6.2-sol")
         .put("reasoning_effort", "low")
         .put("max_completion_tokens", 256)
+        .put("response_format", calorieSchema)
         .put("messages", JSONArray().put(
             JSONObject()
                 .put("role", "user")
