@@ -23,32 +23,33 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.ui.unit.Dp
+import com.example.free_cals.CalorieOutput
 
 
-fun parseNutrition(response: String): NutritionStats {
-    val values = response.trim().lines().map {
-        it.trim()
-    }
-    require(values.size ==4) {
-        "Expected 4  values from OpenAI Call, ${values.size}"
-    }
-
-    val calories = values[0].toIntOrNull()
-        ?: error("Invalid Calories")
-    val protein = values[1].toFloatOrNull()
-        ?: error("Invalid Protein")
-    val carbs = values[2].toFloatOrNull()
-        ?: error("Invalid Carbs")
-    val fats = values[3].toFloatOrNull()
-        ?: error("Invalid Fats")
-
-    return NutritionStats(
-        calories = calories,
-        protein = protein,
-        carbs = carbs,
-        fats = fats
-    )
-}
+//fun parseNutrition(response: CalorieOutput): NutritionStats {
+//    val values = response.trim().lines().map {
+//        it.trim()
+//    }
+//    require(values.size ==4) {
+//        "Expected 4  values from OpenAI Call, ${values.size}"
+//    }
+//
+//    val calories = values[0].toIntOrNull()
+//        ?: error("Invalid Calories")
+//    val protein = values[1].toFloatOrNull()
+//        ?: error("Invalid Protein")
+//    val carbs = values[2].toFloatOrNull()
+//        ?: error("Invalid Carbs")
+//    val fats = values[3].toFloatOrNull()
+//        ?: error("Invalid Fats")
+//
+//    return NutritionStats(
+//        calories = calories,
+//        protein = protein,
+//        carbs = carbs,
+//        fats = fats
+//    )
+//}
 @Composable
 fun NutritionScreen() {
     val context = LocalContext.current

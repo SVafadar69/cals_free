@@ -7,60 +7,13 @@ import org.json.JSONArray
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 import java.util.Properties
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.decodeFromString
-
-@Serializable
-data class CalorieOutput(
-    val calories: Int,
-    val protein: Float,
-    val carbs: Float,
-    val fats: Float
-)
-
-val calorieSchema = JSONObject(
-    """
-    {
-        "type": "json_schema",
-        "json_schema": {
-            "name": "CalorieOutput",
-            "strict": true,
-            "schema": {
-                "type": "object",
-                "properties": {
-                    "calories": {
-                        "type": "integer"
-                    },
-                    "protein": {
-                        "type": "number"
-                    },
-                    "carbs": {
-                        "type": "number"
-                    },
-                    "fats": {
-                        "type": "number"
-                    }
-                },
-                "required": [
-                    "calories",
-                    "protein",
-                    "carbs",
-                    "fats"
-                ],
-                "additionalProperties": false
-            }
-        }
-    }
-    """.trimIndent()
-)
 
 fun openAIInference(
     context: Context,
     prompt: String,
     apiKey: String,
     imageName: String? = null,
-): CalorieOutput {
+): String {
 
 
     val content = JSONArray()
@@ -97,7 +50,6 @@ fun openAIInference(
         .put("model", "gpt-6.2-sol")
         .put("reasoning_effort", "low")
         .put("max_completion_tokens", 256)
-        .put("response_format", calorieSchema)
         .put("messages", JSONArray().put(
             JSONObject()
                 .put("role", "user")
@@ -133,14 +85,11 @@ fun openAIInference(
             it.readText()
         }
 
-        val message =  JSONObject(response)
+        return JSONObject(response)
             .getJSONArray("choices")
             .getJSONObject(0)
             .getJSONObject("message")
             .getString("content")
-
-        return Json.decodeFromString<CalorieOutput>(message)
-
 
     } finally {
         connection.disconnect()

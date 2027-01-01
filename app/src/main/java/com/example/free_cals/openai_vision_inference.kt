@@ -8,14 +8,13 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 import java.util.Properties
 import java.io.ByteArrayOutputStream
-import com.example.free_cals.calorieSchema
-import kotlinx.serialization.json.Json
 
 fun openAIVisionInference(
     context: Context,
+    prompt: String,
     apiKey: String,
     image: Bitmap? = null
-): CalorieOutput {
+): String {
 
     val prompt = context.assets.open("prompts/scan_food.txt")
         .bufferedReader().use { it.readText() }
@@ -48,7 +47,6 @@ fun openAIVisionInference(
         .put("model", "gpt-6.2-sol")
         .put("reasoning_effort", "low")
         .put("max_completion_tokens", 256)
-        .put("response_format", calorieSchema)
         .put("messages", JSONArray().put(
             JSONObject()
                 .put("role", "user")
@@ -83,15 +81,12 @@ fun openAIVisionInference(
             it.readText()
         }
 
-        val message = JSONObject(response)
+        return JSONObject(response)
             .getJSONArray("choices")
             .getJSONObject(0)
             .getJSONObject("message")
-        if (!message.isNull("refusal")) {
-            throw IllegalStateException(message.getString("refusal"))
-        }
-        val result = message.getString("content")
-        return Json.decodeFromString<CalorieOutput>(result)
+            .getString("content")
+
     } finally {
         connection.disconnect()
     }
