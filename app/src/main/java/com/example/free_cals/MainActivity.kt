@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
 
         //CalorieScreen(transcript)
         //setContent {MainTab()}
-        setContent{MicrophoneButton()}
+        setContent{playAudioButton()}
         //setContent {MaterialTheme {MicrophoneScreen()}}
         //geminiScreen()
         //googleSearchScreen()

@@ -1,5 +1,7 @@
 package com.example.free_cals
 
+import android.media.AudioAttributes
+import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
@@ -17,9 +19,19 @@ import com.google.mlkit.genai.speechrecognition.*
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.audio.AudioSource
+import com.google.mlkit.genai.prompt.Feature
+import com.google.mlkit.genai.texttospeech.SpeechSynthesis
+import com.google.mlkit.genai.texttospeech.SpeechSynthesizerRequest
+import com.google.mlkit.genai.texttospeech.SpeechSynthesizerResponse
+import com.google.mlkit.genai.texttospeech.SpeechSynthesizerOptions
+import com.google.mlkit.genai.texttospeech.speechSynthesizerOptions // if using the DSL helper
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+import com.google.mlkit.genai.texttospeech.*
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 import java.util.Locale
@@ -205,5 +217,185 @@ suspend fun startMyRecognition(
 
     } finally {
         mic.close()
+    }
+}
+
+@Composable
+fun playAudioButton() {
+    val scope = rememberCoroutineScope()
+
+    var output by remember { mutableStateOf("Press the microphone") }
+    var playingAudio by remember { mutableStateOf(false) }
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+
+        Text(
+            text = output,
+            fontSize = 20.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(24.dp)
+        )
+
+        IconButton(
+            modifier = Modifier.offset(y = 100.dp),
+            enabled = !playingAudio,
+            onClick = {
+                scope.launch {
+
+                    playingAudio = true
+                    output = "Starting..."
+
+                    try {
+
+                        playAudio { message ->
+                            output = message
+                            Log.d("TTS_DEBUG", message)
+                        }
+
+                    } catch (e: CancellationException) {
+                        throw e
+
+                    } catch (e: LinkageError) {
+                        output = "${e.javaClass.simpleName}\n${e.message}"
+                        Log.e("TTS_DEBUG", "Dependency error", e)
+
+                    } catch (e: Exception) {
+                        output = "${e.javaClass.simpleName}\n${e.message}"
+                        Log.e("TTS_DEBUG", "Playback failed", e)
+
+                    } finally {
+                        playingAudio = false
+                    }
+                }
+            }
+        ) {
+            Icon(
+                imageVector = Icons.Default.Mic,
+                contentDescription = "Microphone",
+                modifier = Modifier.size(40.dp)
+            )
+        }
+    }
+}
+
+suspend fun playAudio(onStatus: (String) -> Unit) {
+
+    val options = speechSynthesizerOptions(Locale.US) {}
+    val client = SpeechSynthesis.getClient(options)
+
+    try {
+
+        onStatus("Checking available voices...")
+
+        val englishVoice = client.getSupportedVoices(Locale.US).firstOrNull()
+            ?: error("No supported English voices found")
+
+        val voiceStatus = client.checkStatus(englishVoice)
+
+        if (voiceStatus.status == FeatureStatus.DOWNLOADABLE) {
+
+            onStatus("Downloading voice...")
+
+            client.download(englishVoice).collect { status ->
+
+                when (status) {
+
+                    is DownloadStatus.DownloadStarted -> {
+                        onStatus("Download started")
+                    }
+
+                    is DownloadStatus.DownloadProgress -> {
+                        onStatus("Downloading voice...")
+                    }
+
+                    is DownloadStatus.DownloadCompleted -> {
+                        onStatus("Download completed")
+                    }
+
+                    is DownloadStatus.DownloadFailed -> {
+                        error("Voice download failed")
+                    }
+
+                    else -> Unit
+                }
+            }
+        }
+
+        val currentStatus = client.checkStatus(englishVoice)
+
+        when (currentStatus.status) {
+
+            FeatureStatus.AVAILABLE -> {
+                onStatus("Voice available")
+            }
+
+            FeatureStatus.DOWNLOADING -> {
+                error("Voice is still downloading")
+            }
+
+            else -> {
+                error("Voice unavailable: ${currentStatus.unavailableReason}")
+            }
+        }
+
+        val text = "I have logged your calories"
+
+        val request = SpeechSynthesizerRequest(
+            input = SpeechSynthesizerRequest.Input.Text(
+                text,
+                englishVoice
+            ),
+            audioAttributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build(),
+            queueMode = SpeechSynthesizerRequest.QueueMode.QUEUE_FLUSH
+        )
+
+        onStatus("Speaking...")
+
+        client.synthesize(request).collect { response ->
+
+            when (response) {
+
+                is SpeechSynthesizerResponse.StatusUpdate -> {
+
+                    when (response.status) {
+
+                        SpeechSynthesizerResponse.Status.DONE -> {
+                            onStatus("Playback finished")
+                        }
+
+                        SpeechSynthesizerResponse.Status.STOP -> {
+                            onStatus("Playback stopped")
+                        }
+
+                        else -> {
+                            onStatus("Playback: ${response.status}")
+                        }
+                    }
+                }
+
+                is SpeechSynthesizerResponse.AudioAvailable -> {
+                    println("Audio chunk: ${response.audio.size} bytes")
+                }
+
+                is SpeechSynthesizerResponse.RangeStart -> {
+                    onStatus(
+                        "Speaking: ${text.substring(response.start, response.end)}"
+                    )
+                }
+
+                is SpeechSynthesizerResponse.Error -> {
+                    error("Speech error: ${response.errorCode}")
+                }
+            }
+        }
+
+    } finally {
+        client.close()
     }
 }
