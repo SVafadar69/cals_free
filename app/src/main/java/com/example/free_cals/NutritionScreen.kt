@@ -10,6 +10,9 @@ import kotlinx.coroutines.delay
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,33 +26,32 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.ui.unit.Dp
-import com.example.free_cals.CalorieOutput
 
 
-//fun parseNutrition(response: CalorieOutput): NutritionStats {
-//    val values = response.trim().lines().map {
-//        it.trim()
-//    }
-//    require(values.size ==4) {
-//        "Expected 4  values from OpenAI Call, ${values.size}"
-//    }
-//
-//    val calories = values[0].toIntOrNull()
-//        ?: error("Invalid Calories")
-//    val protein = values[1].toFloatOrNull()
-//        ?: error("Invalid Protein")
-//    val carbs = values[2].toFloatOrNull()
-//        ?: error("Invalid Carbs")
-//    val fats = values[3].toFloatOrNull()
-//        ?: error("Invalid Fats")
-//
-//    return NutritionStats(
-//        calories = calories,
-//        protein = protein,
-//        carbs = carbs,
-//        fats = fats
-//    )
-//}
+fun parseNutrition(response: String): NutritionStats {
+    val values = response.trim().lines().map {
+        it.trim()
+    }
+    require(values.size ==4) {
+        "Expected 4  values from OpenAI Call, ${values.size}"
+    }
+
+    val calories = values[0].toIntOrNull()
+        ?: error("Invalid Calories")
+    val protein = values[1].toFloatOrNull()
+        ?: error("Invalid Protein")
+    val carbs = values[2].toFloatOrNull()
+        ?: error("Invalid Carbs")
+    val fats = values[3].toFloatOrNull()
+        ?: error("Invalid Fats")
+
+    return NutritionStats(
+        calories = calories,
+        protein = protein,
+        carbs = carbs,
+        fats = fats
+    )
+}
 @Composable
 fun NutritionScreen() {
     val context = LocalContext.current
@@ -63,6 +65,7 @@ fun NutritionScreen() {
         capturedImage = bitmap
     }
 
+
         LaunchedEffect(capturedImage) {
             capturedImage?.let { image ->
                 response = "Analyzing image..."
@@ -73,8 +76,10 @@ fun NutritionScreen() {
                                 load(it)
                             }
                         }.getProperty("OPENAI_API_KEY") ?: error("API key not found")
+                        val prompt = context.assets.open("prompts/scan_food.txt")
+                        .bufferedReader().use { it.readText() }
 
-                        openAIVisionInference(context, apiKey, image)
+                        openAIVisionInference(context, prompt, apiKey, image)
                     }
 
                 } catch (e: Exception) {
@@ -144,6 +149,14 @@ fun NutritionScreen() {
                 }
                 IconButton(onClick = { showTextBox = !showTextBox}) {
                     Icon(Icons.Default.Keyboard, "Type")
+                }
+                IconButton(onClick = {
+                    // Start speech recognition
+                }) {
+                    Icon(
+                        imageVector = Icons.Default.Mic,
+                        contentDescription = "Microphone"
+                    )
                 }
             }
         }

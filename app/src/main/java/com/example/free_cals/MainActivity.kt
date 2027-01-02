@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.lifecycle.lifecycleScope
 import com.example.caloriescanner.PermissionManager
@@ -27,7 +28,9 @@ class MainActivity : ComponentActivity() {
         //enableEdgeToEdge()
 
         //CalorieScreen(transcript)
-        setContent {MainTab()}
+        //setContent {MainTab()}
+        setContent{MicrophoneButton()}
+        //setContent {MaterialTheme {MicrophoneScreen()}}
         //geminiScreen()
         //googleSearchScreen()
         //geminiVisionScreen()

@@ -79,16 +79,16 @@ fun CalorieScreen() {
             modifier = Modifier.align(Alignment.CenterHorizontally),
             onClick = {
                 scope.launch {
-                    result = withContext(Dispatchers.IO) {
-                        openAIInference(
-                            context,
-                            prompt,
-                            apiKey = apiKey
-                        ).trim().toInt()
-                    }
-
-                    caloriesBurned.add(result)
-                    daily_total = caloriesBurned.get()
+//                    result = withContext(Dispatchers.IO) {
+//                        openAIInference(
+//                            context,
+//                            prompt,
+//                            apiKey = apiKey
+//                        ).trim().toInt()
+//                    }
+//
+//                    caloriesBurned.add(result)
+//                    daily_total = caloriesBurned.get()
                 }
             }
         ) {
